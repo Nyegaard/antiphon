@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Builds Antiphon at every change and keeps the finished files with the run (Actions, the run, Artifacts).
+# A tag like v0.1.0 also puts them in a draft release with the text from releases/, which a person tries on a real graphics card and publishes.
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+      - name: Set up
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Build
+        run: cmake --build build --config Release --parallel --target Antiphon_VST3 Antiphon_Standalone Together
+      - name: Every syllable to the right choir, and projects that come back the same
+        run: |
+          T=build/Together_artefacts/Release/Together.exe
+          { "$T" words; "$T" saved; } | tee said.txt
+          ! grep -q FAIL said.txt && grep -q '^ok' said.txt
+      - name: Pack
+        run: |
+          O="out/Antiphon for Windows"; A=build/Antiphon_artefacts/Release; mkdir -p "$O"
+          cp -r $A/VST3/Antiphon.vst3 $A/Standalone/Antiphon.exe LICENSE NOTICE.md "$O/"; cp -r parts/throng/LICENSES "$O/"
+          cp INSTALL.txt "$O/READ ME FIRST.txt"
+          # a shortcut to the folder it has to go to
+          LINK="$(cygpath -w "$PWD/$O")\\VST3 (drag Antiphon.vst3 here).lnk" powershell -NoProfile -Command '$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:LINK); $s.TargetPath = "%CommonProgramFiles%\VST3"; $s.Description = "Where music programs look for plugins"; $s.Save()'
+          test -s "$O/VST3 (drag Antiphon.vst3 here).lnk"
+          cd out && 7z a -tzip Antiphon-Windows.zip "Antiphon for Windows"
+      - uses: actions/upload-artifact@v7
+        with: { name: Antiphon-Windows, path: out/Antiphon-Windows.zip, if-no-files-found: error }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: Antiphon-Windows, path: files }
+      - run: for z in files/*.zip; do unzip -tq $z && unzip -l $z; done
+      - name: Draft
+        env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ github.ref_name }}' }
+        run: gh release create "$TAG" files/Antiphon-Windows.zip --draft --prerelease --verify-tag --title "Antiphon $TAG" --notes-file "releases/$TAG.md"

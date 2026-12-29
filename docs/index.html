@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antiphon, two computed choirs that sing together</title>
+<meta name="description" content="Nine samples of Antiphon, a free plugin in which two choirs, neither of them recorded, sing the same words together or answer each other. Fade from one choir to the other while you listen.">
+<style>
+:root { color-scheme: dark; --night: #0a0911; --wall: #14121e; --line: #2c2839; --text: #f1e9dc; --soft: #aaa2b4; --gold: #ecb95f; --blue: #8db2ff; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--night); color: var(--text); font: 17px/1.55 "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+.in { max-width: 1080px; margin: 0 auto; padding-inline: 20px; }
+a { color: var(--gold); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1 { font: 400 clamp(48px, 9vw, 84px)/1 Georgia, "Times New Roman", serif; margin: 40px 0 12px; letter-spacing: -.01em; }
+h2 { font: 400 30px/1.2 Georgia, serif; margin: 56px 0 8px; }
+.lead { font-size: 20px; max-width: 34em; margin: 0 0 18px; }
+.note { color: var(--soft); max-width: 40em; margin: 0 0 18px; }
+#stage { position: relative; margin-top: 26px; border-block: 1px solid var(--line); background: #07060c; }
+#stage { height: clamp(250px, 44vw, 480px); }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#real { opacity: 0; transition: opacity .8s; }
+#real.up { opacity: 1; }
+#word { position: absolute; inset: 0 0 auto; top: 68%; text-align: center; font: 400 clamp(34px, 6vw, 64px)/1 Georgia, serif; pointer-events: none; text-shadow: 0 2px 18px #000; }
+#now { display: grid; grid-template-columns: 60px minmax(0, 1fr) minmax(0, 420px); gap: 8px 22px; align-items: center; padding-block: 18px; }
+#go { width: 60px; height: 60px; border-radius: 50%; background: var(--text); color: var(--night); display: grid; place-items: center; }
+#go svg { width: 26px; height: 26px; fill: currentColor; }
+#title { font: 400 24px/1.2 Georgia, serif; margin: 0; }
+#time { color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+.mix { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.mix button { min-height: 44px; font: 400 19px/1 Georgia, serif; }
+.mix button:first-child { color: var(--gold); } .mix button:last-child { color: var(--blue); }
+input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; background: none; cursor: pointer; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--gold), #6b6474 50%, var(--blue)); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--gold), #6b6474 50%, var(--blue)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--text); border: 0; }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--text); border: 0; }
+ul { list-style: none; margin: 10px 0 0; padding: 0; }
+li { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 4px 24px; align-items: center; border-top: 1px solid var(--line); padding: 14px 0; }
+li:last-child { border-bottom: 1px solid var(--line); }
+li > button { text-align: left; }
+li strong { display: block; font: 400 21px/1.25 Georgia, serif; }
+li small { display: block; color: var(--soft); font-size: 15px; line-height: 1.4; }
+li svg { display: block; width: 100%; height: 76px; cursor: pointer; background: var(--wall); }
+li .e { fill: var(--gold); } li .t { fill: var(--blue); } li .at { fill: #fff; opacity: 0; }
+li.on .at { opacity: .8; } li.on strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+img { display: block; width: 100%; height: auto; border: 1px solid var(--line); margin: 14px 0 12px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; } .two p { margin: 0; }
+.two h3 { font: 400 23px/1.2 Georgia, serif; margin: 12px 0 4px; } .two div:first-child h3 { color: var(--gold); } .two div:last-child h3 { color: var(--blue); }
+footer { color: var(--soft); font-size: 15px; margin: 56px 0 60px; }
+@media (max-width: 720px) { #now { grid-template-columns: 60px minmax(0, 1fr); } .mix { grid-column: 1 / -1; } li, .two { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="in">
+<h1>Antiphon</h1>
+<p class="lead">Two choirs that sing your words together, or answer each other from opposite sides of the church. Neither was ever recorded. Both are worked out while you play.</p>
+</header>
+<div id="stage"><canvas id="nave" role="img" aria-label="Two rows of candles facing each other. They burn as brightly as each choir sings"></canvas><canvas id="real" aria-hidden="true"></canvas><div id="word" aria-hidden="true"></div></div>
+<main class="in">
+<div id="now">
+<button id="go" aria-label="Play"><svg viewBox="0 0 24 24"><path id="sign" d="M6 3l15 9-15 9z"/></svg></button>
+<div><p id="title">Miserere</p><span id="time">Press play</span></div>
+<div class="mix"><button id="left">Evensong</button><input type="range" id="mix" min="0" max="2" step="0.01" value="1" aria-label="Who you hear: Evensong on the left, both in the middle, Throng on the right"><button id="right">Throng</button></div>
+</div>
+<p class="note">Move the slider while it plays. In the plugin the same knob is called “Who you hear”.</p>
+<ul id="list"></ul>
+
+<h2>One text for both</h2>
+<p class="note">You type once. One choir decides which syllable comes next and tells the other. Both know the notes a third of a second early, so they begin their consonants before the beat and their vowels meet on it.</p>
+<img src="antiphon.png" width="1100" height="750" alt="Antiphon's window: a nave with candles on both sides, the words, and the knobs of both choirs">
+<div class="two">
+<div><h3>Evensong</h3><p>Reads what you type, says it clearly, and brings the brightness. Its singers are made up from start to finish. <a href="https://nyegaard.github.io/evensong/">Hear it alone</a></p></div>
+<div><h3>Throng</h3><p>Air that moves through the throats of two real people, who were scanned in an MRI machine. It brings the body and the depth. <a href="https://nyegaard.github.io/throng/">Hear it alone</a></p></div>
+</div>
+
+<h2>Get it</h2>
+<p class="note">Antiphon is a VST3 plugin for Windows and needs a graphics card with DirectX 12. It is young: so far it has run on one computer, with an RTX 4070. There is no download yet, but the source is open and <a href="https://github.com/Nyegaard/antiphon">the page on GitHub</a> says how to build it.</p>
+<footer>Free software under the GNU AGPL. <a href="https://github.com/Nyegaard/antiphon/blob/main/NOTICE.md">Whose work is in it</a>.</footer>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i), two = s => s.match(/../g).map(Number), mmss = t => (t = Math.floor(t), Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'))
+let all = [], cur = null, ctx = null, gains = [], sources = [], began = 0, from = 0, playing = false, ticket = 0; const kept = {}
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+const at = () => !cur ? 0 : playing ? Math.min(cur.secs, from + Math.max(0, ctx.currentTime - began)) : from
+
+// ---- sound: each choir is a file of its own, started together
+async function sound(p) {
+  return kept[p.id] ??= Promise.all(['e', 't'].map(w => fetch(`samples/${p.id}-${w}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer() }).then(b => ctx.decodeAudioData(b)))).catch(e => { delete kept[p.id]; throw e })
+}
+function balance() { if (!ctx) return; const b = +$('mix').value; gains.forEach((g, k) => g.gain.setTargetAtTime(Math.min(1, k ? b : 2 - b), ctx.currentTime, .03)) }
+function stop() { from = at(); playing = false; ticket++; for (const s of sources) { s.onended = null; try { s.stop() } catch {} } sources = []; show() }
+async function play(p, t) {
+  stop(); if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); gains = [0, 1].map(() => { const g = ctx.createGain(); g.connect(ctx.destination); return g }) } ctx.resume(); cur = p; from = Math.min(t, p.secs - .1); const mine = ++ticket; show(); $('time').textContent = 'Loading'
+  let two; try { two = await sound(p) } catch { if (mine == ticket) $('time').textContent = 'That one could not be loaded'; return } if (mine != ticket) return
+  balance(); began = ctx.currentTime + .05; sources = two.map((b, k) => { const s = ctx.createBufferSource(); s.buffer = b; s.connect(gains[k]); s.start(began, from); return s })
+  sources[0].onended = () => { if (mine != ticket) return; stop(); from = 0; const next = all[all.indexOf(p) + 1]; if (next) play(next, 0); else show() }; playing = true; show(); requestAnimationFrame(draw)
+}
+function show() {
+  $('sign').setAttribute('d', playing ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'); $('go').setAttribute('aria-label', playing ? 'Pause' : 'Play'); if (!cur) return
+  $('title').textContent = cur.title; $('time').textContent = `${mmss(at())} of ${mmss(cur.secs)}`; for (const p of all) p.row.classList.toggle('on', p == cur); cur.mark.setAttribute('x', at() / cur.secs * 1000)
+}
+
+// ---- the picture: a nave, a rose window, and a candle for every singer, drawn flat where the browser can do no better
+const canvas = $('nave'), g = canvas.getContext('2d'); let W = 0, H = 0; const lit = Array(60).fill(.05)
+const places = [...Array(8)].map((_, k) => ({ who: 0, d: 1.25 + k * .62, x: -1.15 - .32 * (k & 1), s: 1.5 })).concat([...Array(44)].map((_, k) => ({ who: 1, d: 1.2 + (k >> 2) * .5 + (k & 1) * .2, x: 1.1 + .24 * (k % 4), s: .85 }))).sort((a, b) => b.d - a.d)
+const level = (p, who, t) => { const v = p[who ? 't' : 'e'], k = t * 20, i = Math.floor(k), a = v[i] || 0, b = v[i + 1] || 0; return (a + (b - a) * (k - i)) / 99 }
+function draw(ms) {
+  if (!W) return; const t = at(), mix = +$('mix').value, up = cur && playing ? [level(cur, 0, t) * Math.min(1, 2 - mix), level(cur, 1, t) * Math.min(1, mix)] : [0, 0], all1 = Math.min(1, (up[0] + up[1]) * .7), wide = ms - before; before = ms
+  lamps.forEach((l, k) => { const want = !playing ? .13 : Math.max(0, up[l.who] ** 1.6 * (l.who ? 1.25 : 1.1) * (.72 + .28 * Math.sin(k * 7.7 + t * (1.3 + k % 5 * .3)))); burn[k] += (want - burn[k]) * (1 - Math.exp(-Math.min(60, wide) * .014)) }); glow += (Math.min(1, lamps.reduce((s, l, k) => s + burn[k] * l.tint[3], 0) * .75) - glow) * (1 - Math.exp(-Math.min(60, wide) * .003))
+  if (playing && wide > 0 && wide < 200 && real) { lag += (wide - lag) * .05; if (lag > 26 && scale > .35) { scale *= .8; lag = 16 } }
+  const flat = !real || !real(ms, up), F = Math.min(W * .5, H * 1.25), cx = W / 2, cy = H * .47, put = (x, y, d) => [cx + x / d * F, cy + y / d * F]
+  if (flat) {
+  g.globalCompositeOperation = 'source-over'; const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b0a14'); sky.addColorStop(.55, '#100e1b'); sky.addColorStop(1, '#08070d'); g.fillStyle = sky; g.fillRect(0, 0, W, H)
+  // pillars and pointed arches, far ones first
+  for (let k = 6; k >= 0; k--) { const d = 1.1 + k * .95, tone = 20 + 26 * (1 - k / 7) + 30 * all1; for (const side of [-1, 1]) { const [x, y0] = put(side * 1.95, -.75, d), [, y1] = put(0, .75, d), w = .2 / d * F; g.fillStyle = `rgb(${tone + 14 * up[side > 0 ? 1 : 0] * (side < 0 ? 2.4 : .6)},${tone * .95 + 6 * all1},${tone * 1.12 + (side > 0 ? 22 * up[1] : 0)})`; g.fillRect(x - w / 2, y0, w, y1 - y0) }
+    g.strokeStyle = `rgb(${tone},${tone * .95},${tone * 1.15})`; g.lineWidth = Math.max(1.5, .12 / d * F); const [xl, ys] = put(-1.95, -.75, d), [xr] = put(1.95, -.75, d), r = (xr - xl) * .78; g.beginPath(); g.arc(xl + r, ys, r, Math.PI, Math.PI + Math.acos((r - (cx - xl)) / r)); g.stroke(); g.beginPath(); g.arc(xr - r, ys, r, -Math.acos((r - (cx - xl)) / r), 0); g.stroke() }
+  { const [rx, ry] = [cx, cy - .11 * F], R = .115 * F, hues = ['#e8b04a', '#4a78e8', '#d8503f', '#3f9a8a', '#7a5be0', '#e8b04a']; g.globalAlpha = .28 + .72 * all1; for (let ring = 0; ring < 2; ring++) for (let k = 0, n = ring ? 16 : 8; k < n; k++) { const a = (k + .5) / n * 2 * Math.PI, q = R * (ring ? .74 : .34); g.fillStyle = hues[(k * 5 + ring * 2) % 6]; g.beginPath(); g.arc(rx + Math.cos(a) * q, ry + Math.sin(a) * q, R * (ring ? .125 : .115), 0, 7); g.fill() } g.globalAlpha = 1 }
+  // the light itself
+  g.globalCompositeOperation = 'lighter'
+  places.forEach((c, k) => {
+    const want = up[c.who], flick = still.matches ? 1 : 1 + .16 * Math.sin(ms * .011 + k * 2.4) * Math.sin(ms * .0073 + k); lit[k] += ((want > .02 ? .12 + want * (.75 + .25 * Math.sin(k * 7.7 + t * (1.3 + (k % 5) * .3))) : .05) - lit[k]) * .25
+    const [x, y] = put(c.x, .26, c.d), l = lit[k] * flick, z = F / c.d * .05 * c.s, warm = !c.who || k % 3 == 0, rgb = !c.who ? '255,190,95' : warm ? '255,140,80' : '130,170,255'
+    for (const [yy, fade] of [[y, 1], [put(0, .75, c.d)[1] * 2 - y, .22]]) { const h = g.createRadialGradient(x, yy, 0, x, yy, z * (2 + 5 * l)); h.addColorStop(0, `rgba(${rgb},${.5 * l * fade})`); h.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = h; g.fillRect(x - z * 7, yy - z * 7, z * 14, z * 14) }
+    g.fillStyle = `rgba(255,236,200,${.25 + .75 * Math.min(1, l * 1.3)})`; g.beginPath(); g.ellipse(x, y - z * .35 * l, z * .16, z * (.22 + .5 * l), 0, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(190,170,140,${.18 + .4 * l})`; g.fillRect(x - z * .1, y + z * .2, z * .2, z * 1.1); g.globalCompositeOperation = 'lighter' })
+  }
+  let said = null; if (cur && playing) for (const s of cur.say) if (s[0] <= t + .02) said = s; const age = said ? t - said[0] : 9; $('word').textContent = said && age < 5 && all1 > .03 ? said[1] : ''; $('word').style.opacity = .35 + .65 * Math.exp(-age * 1.4)
+  if (playing) { show(); requestAnimationFrame(draw) } else if (burn.some(b => Math.abs(b - .13) > .002)) requestAnimationFrame(draw)
+}
+const fit = new ResizeObserver(() => { const r = canvas.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1); W = canvas.width = Math.round(r.width * q); H = canvas.height = Math.round(r.height * q); draw(performance.now()) }); fit.observe(canvas)
+
+// ---- the same picture as in the plugin (antiphon/an_view.hlsl), where the browser can draw it. What never changes, the stone, is worked out once
+const HEAD = `#version 300 es
+precision highp float; precision highp int; uniform vec2 size; const float TAU = 6.28318530718;
+uint hash (uint x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
+float rnd (uint x) { return float (hash (x) >> 8) * (1.0 / 16777216.0); }
+float arch (vec2 p, float a, float r) { p.x = abs (p.x); return p.y < 0.0 ? p.x - a : length (p + vec2 (r - a, 0.0)) - r; }
+const vec3 eye = vec3 (0.0, -1.6, 1.95); vec2 spot () { float tall = size.y * 1.22; return vec2 (gl_FragCoord.x - 0.5 * size.x, 0.58 * size.y - gl_FragCoord.y) / tall; }
+vec3 look (vec2 uv) { const float t = 0.085; return normalize (vec3 (0.0, cos (t), sin (t)) * 0.95 + vec3 (uv.x, 0.0, 0.0) - vec3 (0.0, -sin (t), cos (t)) * uv.y); }
+`
+const STONE = HEAD + `
+layout (location = 0) out vec4 where; layout (location = 1) out vec4 what;
+float box (vec3 p, vec3 h) { vec3 q = abs (p) - h; return length (max (q, 0.0)) + min (max (q.x, max (q.y, q.z)), 0.0); }
+float near3 (float y, float every) { return y - every * round (y / every); }
+float scene (vec3 p)
+{
+    float x = abs (p.x), bay = near3 (p.y - 1.6, 3.4), d = p.z;
+    vec2 c = vec2 (x - 3.7, bay); float collar = (p.z - 4.1) / 0.12, thick = 0.27 + 0.10 * (1.0 - smoothstep (0.35, 0.55, p.z)) + 0.09 * exp (-collar * collar), shaft = length (c) - thick;
+    vec2 s = abs (c); shaft = min (shaft, length (vec2 (max (s.x, s.y), min (s.x, s.y)) - vec2 (0.27, 0.0)) - thick * 0.42); d = min (d, shaft);
+    float between = near3 (p.y + 0.1, 3.4), hole = arch (vec2 (between, p.z - 4.1), 1.38, 2.3); d = min (d, max (abs (x - 3.7) - 0.24, max (-hole, 4.1 - p.z)));
+    float small = near3 (p.y, 0.85), open = arch (vec2 (small, p.z - 7.9), 0.27, 0.42); d = max (d, -max (max (open, 7.1 - p.z), 3.62 - x));
+    float roof = -arch (vec2 (p.x, p.z - 8.8), 3.62, 5.2); if (p.z > 8.8) { d = min (d, roof); d = min (d, max (roof - 0.16, abs (bay) - 0.10)); }
+    d = min (d, 6.9 - x);
+    float along1 = abs (p.y - 5.0) - 4.6; d = min (d, max (along1, max (abs (x - 2.65) - 0.75, p.z - (0.32 + 0.26 * floor (clamp ((x - 1.9) / 0.5, 0.0, 2.99))))));
+    d = min (d, max (along1, box (vec3 (x - 1.86, 0.0, p.z - 0.55), vec3 (0.05, 9.0, 0.42))));
+    return min (d, 27.0 - p.y);
+}
+vec3 slope (vec3 p) { vec2 e = vec2 (0.004, -0.004); return normalize (e.xyy * scene (p + e.xyy) + e.yyx * scene (p + e.yyx) + e.yxy * scene (p + e.yxy) + e.xxx * scene (p + e.xxx)); }
+void main ()
+{
+    vec3 u = look (spot ()); float t = 0.05; for (int i = 0; i < 90; ++i) { float d = scene (eye + u * t); if (d < 0.0012 * t || t > 40.0) break; t += d * 0.92; }
+    vec3 p = eye + u * t, n = slope (p), stone = vec3 (0.42, 0.39, 0.36); bool ground = p.z < 0.01, oak = ! ground && abs (p.y - 5.0) < 4.62 && abs (p.x) < 3.42 && p.z < 1.0;
+    if (ground) { vec2 g = p.xy * 1.25; ivec2 q = ivec2 (floor (g + 100.0)); vec2 f = abs (fract (g) - 0.5); stone = (((q.x + q.y) & 1) == 1 ? vec3 (0.30, 0.28, 0.27) : vec3 (0.13, 0.125, 0.135)) * (0.8 + 0.4 * rnd (uint (q.x * 131 + q.y))) * (1.0 - smoothstep (0.485, 0.5, max (f.x, f.y))); }
+    else if (oak) stone = vec3 (0.20, 0.11, 0.055) * (0.8 + 0.2 * sin (p.z * 90.0 + 3.0 * sin (p.y * 5.0)));
+    else { vec2 g = vec2 (abs (n.y) > 0.6 ? p.x : p.y, p.z * 2.2); float row = floor (g.y); vec2 q = vec2 (g.x * 1.1 + 0.5 * mod (row, 2.0), g.y), f = abs (fract (q) - 0.5); stone *= (0.86 + 0.22 * rnd (uint (int (floor (q.x + 200.0))) * 57u + uint (row + 50.0))) * mix (0.72, 1.0, 1.0 - smoothstep (0.47, 0.5, max (f.x, f.y))); }
+    where = vec4 (t, n); what = vec4 (stone * (0.35 + 0.65 * clamp (scene (p + n * 0.25) * 4.0, 0.0, 1.0)), ground ? 1.0 : 0.0);
+}`
+const LIGHT = HEAD + `
+uniform highp sampler2D where, what; uniform vec4 at[52], tint[52]; uniform float time, all; out vec4 paint;
+vec3 glass (vec2 p)
+{
+    vec2 q = p - vec2 (0.0, 8.0); float r = length (q), a = atan (q.y, q.x), breath = 0.35 + 0.9 * all; vec3 col = vec3 (0.0);
+    if (r < 2.5)
+    {
+        float n = r < 0.55 ? 6.0 : r < 1.5 ? 12.0 : 24.0, k = (a / TAU + 0.5) * n, f = abs (fract (k) - 0.5) * 2.0; uint id = uint (floor (k)) + (r < 0.55 ? 0u : r < 1.5 ? 40u : 90u);
+        float edge = min (min (abs (r - 0.55), abs (r - 1.5)), 2.5 - r), lead = smoothstep (0.02, 0.07, edge) * smoothstep (0.02, 0.07, (1.0 - f) * r * TAU / n * 0.5), petal = r < 1.5 ? 1.0 : smoothstep (0.0, 0.05, 0.36 - length (vec2 ((fract (k) - 0.5) * r * TAU / n, r - 1.98)));
+        vec3 hue = rnd (id) < 0.4 ? vec3 (0.12, 0.25, 0.95) : rnd (id + 7u) < 0.45 ? vec3 (0.95, 0.16, 0.12) : rnd (id + 9u) < 0.5 ? vec3 (1.0, 0.62, 0.16) : vec3 (0.12, 0.6, 0.5);
+        col = hue * lead * petal * (0.65 + 0.35 * sin (time * 0.7 + float (id) * 1.9)) * breath;
+    }
+    for (int k = -1; k <= 1; ++k)
+    {
+        float in1 = -arch (vec2 (p.x - 1.35 * float (k), p.y - 4.2), 0.5, 0.9); if (p.y > 1.7 && in1 > 0.0)
+        {
+            vec2 g = vec2 ((p.x - 1.35 * float (k)) * 4.0, p.y * 3.1), f = abs (fract (g) - 0.5); uint id = hash (uint (int (floor (g.x + 40.0))) * 97u + uint (floor (g.y)) * 31u + uint (k + 2)); float lead = (1.0 - smoothstep (0.42, 0.5, max (f.x, f.y))) * smoothstep (0.0, 0.05, in1);
+            col += lead * mix (vec3 (0.08, 0.16, 0.6), rnd (id) < 0.5 ? vec3 (0.5, 0.08, 0.2) : vec3 (0.6, 0.42, 0.12), rnd (id + 3u) * 0.8) * breath * 0.8;
+        }
+    }
+    return col;
+}
+vec3 flames (vec3 from, vec3 u, float far, float soft)
+{
+    vec3 sum = vec3 (0.0);
+    for (int k = 0; k < 52; ++k)
+    {
+        vec4 l = at[k], c = tint[k]; float tall = c.w * (0.55 + 0.75 * l.w) * (1.0 + 0.10 * sin (time * 11.0 + float (k) * 2.4) * sin (time * 7.3 + float (k))), t = dot (l.xyz - from, u); if (t < 0.05 || t > far + 0.05) continue;
+        vec3 o = from + u * t - l.xyz; float r2 = dot (o, o) + soft * t * t, up = o.z / tall, wide = 0.17 * c.w * (1.0 - 0.55 * clamp (up, 0.0, 1.0)), body = exp (-(dot (o.xy, o.xy) / (wide * wide + soft * t * t) + up * up * 1.6));
+        sum += mix (c.xyz, vec3 (1.0, 0.9, 0.72), 0.55) * body * (0.35 + 2.4 * l.w) + c.xyz * l.w * 0.0035 / (r2 + 0.0022);
+        float top = l.z - tall * 0.9, s1 = dot (l.xy - from.xy, u.xy) / max (1.0 - u.z * u.z, 1e-4); vec3 q = from + u * s1; if (s1 > 0.05 && s1 < far + 0.05 && q.z < top && q.z > top - 0.24) sum += (1.0 - smoothstep (0.011, 0.016, length (q.xy - l.xy))) * vec3 (0.62, 0.55, 0.42) * (0.02 + 0.5 * l.w * exp (-(top - q.z) * 9.0));
+    }
+    return sum;
+}
+void main ()
+{
+    ivec2 px = ivec2 (gl_FragCoord.xy); vec4 a = texelFetch (where, px, 0), b = texelFetch (what, px, 0); vec2 uv = spot (); vec3 u = look (uv), n = a.yzw, p = eye + u * a.x, col = vec3 (0.0);
+    if (p.y > 26.9) col = glass (p.xz) * 1.5;
+    else
+    {
+        vec3 sum = vec3 (0.0); for (int k = 0; k < 52; ++k) { vec3 o = at[k].xyz + vec3 (0.0, 0.0, 0.04) - p; float d2 = dot (o, o) + 0.05; sum += tint[k].xyz * at[k].w * (0.25 + 0.75 * clamp (dot (n, o) / sqrt (d2), 0.0, 1.0)) / d2; }
+        col = b.xyz * (sum * 0.95 + vec3 (0.020, 0.028, 0.055) * (0.35 + 0.65 * clamp (n.z * 0.5 + 0.5, 0.0, 1.0)) + vec3 (0.06, 0.07, 0.16) * (0.15 + all) * clamp (0.25 - n.y, 0.0, 1.0) * clamp (1.0 - (27.0 - p.y) / 24.0, 0.0, 1.0));
+    }
+    if (b.w > 0.5)
+    {
+        vec3 v = reflect (u, vec3 (0.0, 0.0, 1.0)); float shine = 0.10 + 0.55 * pow (1.0 - clamp (-u.z, 0.0, 1.0), 4.0), s = v.y > 0.01 ? (27.0 - p.y) / v.y : 1e3; vec3 w = p + v * s;
+        col += shine * flames (p, v, 30.0, 0.0016); if (abs (w.x) < 3.4 && s < 60.0) col += shine * glass (w.xz + 0.03 * sin (p.xy * vec2 (31.0, 17.0)));
+    }
+    float fade = exp (-a.x * 0.035); col = col * fade + (1.0 - fade) * vec3 (0.007, 0.009, 0.022) * (1.0 + 1.2 * all) + flames (eye, u, a.x, 0.0000006); vec2 o = uv + vec2 (0.0, 0.10); col += vec3 (0.10, 0.10, 0.22) * all * 0.11 * exp (-dot (o, o) * 20.0);
+    vec2 rim = uv * vec2 (0.8 * min (1.0, 1.4 / (size.x / size.y)), 1.1); col *= 1.0 - 0.55 * dot (rim, rim); col = pow (clamp (1.0 - exp (-col * 1.7), 0.0, 1.0), vec3 (1.0 / 2.2)) + (rnd (uint (px.x + px.y * 4099)) - 0.5) / 255.0; paint = vec4 (col, 1.0);
+}`
+const lamps = [...Array(52)].map((_, k) => { if (k < 8) return { who: 0, at: [k & 1 ? -2.62 : -2.1, 1.7 + k * .92, k & 1 ? 1.62 : 1.36], tint: [1, .66, .3, .155] }; const i = k - 8, row = i % 4, col = i >> 2, him = i % 3 == 0; return { who: 1, at: [2 + row * .34, 1.35 + col * .66 + (row & 1 ? .33 : 0) + .09 * Math.sin(i * 2.7), 1.26 + row * .17], tint: him ? [1, .42, .2, .085] : [.38, .62, 1, .085] } })
+const burn = new Float32Array(52).fill(.13); let real = null, glow = .45, scale = 1, lag = 16, before = 0
+{
+  const c = $('real'), gl = c.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' })
+  if (gl && gl.getExtension('EXT_color_buffer_float')) {
+    const later = gl.getExtension('KHR_parallel_shader_compile'), make = f => { const p = gl.createProgram(); for (const [k, t] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main () { gl_Position = vec4 (gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0); }'], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(k); gl.shaderSource(s, t); gl.compileShader(s); gl.attachShader(p, s); p.last = s } gl.linkProgram(p); return p }
+    const stone = make(STONE), light = make(LIGHT), at = (p, n) => p[n] ??= gl.getUniformLocation(p, n); let tex = [], frame = null, w = 0, h = 0
+    const build = () => {
+      for (const t of tex) gl.deleteTexture(t); gl.deleteFramebuffer(frame); frame = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
+      tex = [0, 1].map(k => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, k ? gl.RGBA16F : gl.RGBA32F, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + k, gl.TEXTURE_2D, t, 0); return t })
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) != gl.FRAMEBUFFER_COMPLETE) return false
+      gl.viewport(0, 0, w, h); gl.useProgram(stone); gl.uniform2f(at(stone, 'size'), w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return true
+    }
+    const wait = () => {
+      if (later && !gl.isContextLost() && !(gl.getProgramParameter(stone, later.COMPLETION_STATUS_KHR) && gl.getProgramParameter(light, later.COMPLETION_STATUS_KHR))) return setTimeout(wait, 60)
+      for (const p of [stone, light]) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(p), gl.getShaderInfoLog(p.last)); return }
+      real = (ms, up) => {
+        const r = c.getBoundingClientRect(), q = Math.min(1500 / r.width, devicePixelRatio || 1) * scale, W1 = Math.max(16, Math.round(r.width * q)), H1 = Math.max(16, Math.round(r.height * q)); if (W1 != w || H1 != h) { w = c.width = W1; h = c.height = H1; if (!build()) { real = null; c.classList.remove('up'); return false } }
+        const a = new Float32Array(208), b = new Float32Array(208); lamps.forEach((l, k) => { a.set([...l.at, burn[k] * l.tint[3] * 4], k * 4); b.set(l.tint, k * 4) })
+        gl.viewport(0, 0, w, h); gl.useProgram(light); gl.uniform2f(at(light, 'size'), w, h); gl.uniform1i(at(light, 'where'), 0); gl.uniform1i(at(light, 'what'), 1); tex.forEach((t, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t) }); gl.uniform4fv(at(light, 'at'), a); gl.uniform4fv(at(light, 'tint'), b); gl.uniform1f(at(light, 'time'), still.matches ? 0 : ms / 1000 % 4000); gl.uniform1f(at(light, 'all'), glow); gl.drawArrays(gl.TRIANGLES, 0, 3); return true
+      }; draw(performance.now()); c.classList.add('up')
+    }; c.addEventListener('webglcontextlost', () => { real = null; c.classList.remove('up') }); wait()
+  }
+}
+
+// ---- the list
+const half = (v, up) => { const n = v.length; let s = 'M0 38'; for (let i = 0; i < n; i += 2) s += `L${(i / n * 1000).toFixed(1)} ${(38 + (up ? -1 : 1) * Math.max(v[i], v[i + 1] || 0) * .36).toFixed(1)}`; return s + 'L1000 38Z' }
+fetch('samples/samples.json').then(r => r.json()).then(d => {
+  all = d.map(p => ({ ...p, e: two(p.e), t: two(p.t) }))
+  for (const p of all) {
+    const li = p.row = document.createElement('li'); li.innerHTML = `<button><strong></strong><small></small></button><svg viewBox="0 0 1000 76" preserveAspectRatio="none" aria-hidden="true"><path class="e" d="${half(p.e, true)}"/><path class="t" d="${half(p.t, false)}"/><rect class="at" y="0" width="2.5" height="76"/></svg>`
+    li.querySelector('strong').textContent = p.title; li.querySelector('small').textContent = p.words; li.querySelector('button').setAttribute('aria-label', 'Play ' + p.title); p.mark = li.querySelector('.at'); li.querySelector('button').onclick = () => cur == p && playing ? stop() : play(p, cur == p ? from : 0)
+    li.querySelector('svg').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); play(p, (e.clientX - r.left) / r.width * p.secs) }; $('list').append(li)
+  } cur = all[0]; show(); $('time').textContent = 'Press play'
+}).catch(() => { $('time').textContent = 'The samples could not be loaded' })
+$('go').onclick = () => { if (playing) stop(); else if (cur) play(cur, from) }
+$('mix').oninput = () => { balance(); if (!playing) draw(performance.now()) }; const slide = to => { $('mix').value = +$('mix').value == to ? 1 : to; balance() }; $('left').onclick = () => slide(0); $('right').onclick = () => slide(2)
+addEventListener('keydown', e => { if (e.target.closest('input,button,a')) return; if (e.key == ' ') { e.preventDefault(); $('go').click() } })
+}
+</script>
+</body>
+</html>

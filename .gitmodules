@@ -1,0 +1,6 @@
+[submodule "parts/evensong"]
+	path = parts/evensong
+	url = ../evensong
+[submodule "parts/throng"]
+	path = parts/throng
+	url = ../throng

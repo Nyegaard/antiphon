@@ -1,0 +1,31 @@
+ANTIPHON
+Two computed choirs that sing the same words together, or answer each other. Early version.
+https://github.com/Nyegaard/antiphon
+
+
+YOU NEED
+Windows 10 or 11, 64-bit, and a graphics card with DirectX 12 and shader model 6.
+NVIDIA's and AMD's should do, Intel's most likely don't: the window says so if it can't use yours, and then only Evensong sings.
+So far it has only run on one card, an RTX 4070, and it keeps that one busy for about 60 % of the time.
+
+1. Unpack the zip first (right-click it, Extract All). Then drag the whole folder Antiphon.vst3 onto the shortcut next to it,
+   "VST3 (drag Antiphon.vst3 here)". Windows asks for permission, because the shortcut leads to
+       C:\Program Files\Common Files\VST3
+2. Let your music program look for new plugins. In FL Studio: Options, Manage plugins, Find installed plugins.
+3. Press Play in the window, or hold some slow chords. Type your own words into the box.
+
+Antiphon.exe is the same without a music program. It isn't signed, so Windows may ask before it starts: More info, Run anyway.
+
+"Sing ahead" is on: both choirs come a third of a second late, and your music program makes up for it when it plays a song.
+Switch it off to play by hand.
+
+
+HOW DID IT GO?
+Whether it works or not, please say so, with the name of your graphics card:
+https://github.com/Nyegaard/antiphon/issues
+
+If the sound stutters: fewer Singers on Throng's page, or a larger buffer in your music program.
+
+
+Free software under the GNU AGPL, version 3 or later: see LICENSE and NOTICE.md. The source code of this version is at
+the address above. The music you make with it is yours.
