@@ -4,7 +4,7 @@ Two choirs in one plugin. [Evensong](https://github.com/Nyegaard/evensong) and [
 
 The name is the old word for just that: two halves of a choir that sing at each other.
 
-**[Listen to it](https://nyegaard.github.io/antiphon/)**, and fade from one choir to the other while it plays.
+**[Listen to it](https://nyegaard.github.io/antiphon/)**, and fade from one choir to the other while it plays. **[Download it](https://github.com/Nyegaard/antiphon/releases)** for Windows.
 
 ![The window: a nave with candles on both sides, the words, and the knobs](docs/antiphon.png)
 
