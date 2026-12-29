@@ -75,7 +75,7 @@ static const std::vector<Outfit>& outfits()       // in the same order
         { "Evensong", "The choir", {}, { { "hall", .6 }, { "effort", .55 } }, false, { "kyrie eleison christe eleison", "gloria in excelsis deo", "dona nobis pacem", "amen" }, 1, 1.3, -2 },
         { "Choir Boys", "Monks", {}, {}, false, { "gloria in excelsis deo et in terra pax", latin, "dona nobis pacem", "alleluia" }, 0, 1.1, -3.6 },
         { "Choir Boys", "Monks", {}, {}, false, { "kyrie eleison", latin, "dona nobis pacem", "alleluia" }, 0, 2.4, -2.9 },
-        { "Evensong", "The choir", {}, { { "hall", .55 } }, true, { "silent night holy night all is calm all is bright round yon virgin mother and child holy infant so tender and mild sleep in heavenly peace sleep in heavenly peace", "all is calm all is bright", "sleep in heavenly peace", "holy night" }, 2, 1.3, -1.9 },
+        { "Evensong", "The choir", {}, { { "hall", .45 }, { "spread", .25 } }, true, { "silent night holy night all is calm all is bright round yon virgin mother and child holy infant so tender and mild sleep in heavenly peace sleep in heavenly peace", "all is calm all is bright", "sleep in heavenly peace", "holy night" }, 2, 1.3, -1.9 },
         { "Every Key a Choir", "Forty-four", {}, {}, false, { "alleluia", "gloria", latin, "amen" }, 0, -0.9, -1.7 },
         { "Child at the Window", "One man", {}, { { "hall", .3 } }, false, { "lulla lullaby lulla lullaby", "la la la lo", "alleluia", "ninna nanna" }, 3, 3.2, 7.3 },
         { "Requiem", "Miserere", {}, {}, false, { "miserere nobis", "requiem aeternam dona eis domine", "dona nobis pacem", "amen" }, 0, 1.0, -1.9 },
