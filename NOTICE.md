@@ -10,4 +10,6 @@ It is built from two other plugins, unchanged, and everything they say about who
 - [JUCE](https://juce.com) 8.0.4, used under the GNU AGPL, version 3. It is downloaded when you build, and brings Steinberg's VST3 SDK, used under the GNU GPL, version 3. VST is a trademark of
   Steinberg Media Technologies GmbH.
 
+Where Throng sings the vowels of English was learned from **VocalSet** by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo (2018, CC BY 4.0). None of its recordings are in here.
+
 What is sung in the presets is out of copyright: church Latin, and *Silent Night* (Joseph Mohr and Franz Xaver Gruber, 1818, in the old English translation).
