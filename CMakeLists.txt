@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 cmake_minimum_required(VERSION 3.22)
-project(Antiphon VERSION 0.1.1)
+project(Antiphon VERSION 0.1.2)
 
 # Two choirs in one plugin. Neither is copied: parts/evensong and parts/throng are the two projects themselves, each at the commit written down here
 # (see README.md for how to take over something new from them)
